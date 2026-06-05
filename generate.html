@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EMAsphere Insights Platform — Event QR Generator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js" defer></script>
+<style>
+  :root{--teal:#025659;--green:#00B57C;--green-d:#019a6a;--slate:#374151;--ink:#191919;--muted:#6b7280;--field-text:#454545;--border:#DCDCDC;--bg:#eef3f2;}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{font-family:"Poppins",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);height:100%;
+       background:radial-gradient(1000px 560px at 88% -8%,#dcefe9 0,var(--bg) 60%);}
+  svg.ic{width:16px;height:16px;flex:0 0 auto}
+
+  .app{height:100vh;display:flex;flex-direction:column;overflow:hidden;max-width:1320px;margin:0 auto;padding:0 24px}
+  .top{display:flex;align-items:center;gap:12px;padding:15px 2px 11px;flex:0 0 auto}
+  .top .logo{display:inline-flex;align-items:center;gap:9px}
+  .top .logo img{height:24px}.top .logo span{font-weight:600;color:var(--teal);font-size:16px}
+  .top h1{margin:0 0 0 8px;font-size:15px;font-weight:600}
+  .top h1 b{color:var(--muted);font-weight:400;font-size:13px}
+  .top .badge{margin-left:auto;font-size:10.5px;font-weight:600;letter-spacing:.5px;color:var(--teal);background:#eaf6f1;border:1px solid #cfe9df;border-radius:50px;padding:6px 12px}
+
+  .main{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:340px 1fr;gap:20px;padding-bottom:14px}
+  @media(max-width:880px){.app{height:auto;overflow:visible}.main{grid-template-columns:1fr}}
+
+  .card{background:#fff;border:1px solid #e6ece9;border-radius:14px;padding:18px;box-shadow:0 12px 30px -24px rgba(0,0,0,.18);display:flex;flex-direction:column;min-height:0}
+  .card h2{margin:0 0 13px;font-size:12px;text-transform:uppercase;letter-spacing:1.2px;color:var(--green);font-weight:600}
+  label{display:block;font-size:12px;font-weight:500;color:var(--slate);margin:0 0 5px}
+  .grp{margin-bottom:11px}
+  input,select{width:100%;padding:10px 11px;border:1.5px solid var(--border);border-radius:6px;background:#fff;color:var(--field-text);font-size:13.5px;font-family:inherit;outline:none;transition:.15s}
+  input:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(0,181,124,.12)}
+  ::placeholder{color:#b0b6bd}
+  .row2{display:flex;gap:10px}.row2>div{flex:1}
+  .hint{font-size:10px;color:#9aa3ab;margin-top:4px;line-height:1.35}
+  .logorow{display:flex;gap:8px;align-items:stretch}
+  .logoprev{flex:0 0 46px;width:46px;height:42px;border:1.5px solid #e6ece9;border-radius:7px;display:flex;align-items:center;justify-content:center;background:#fafdfc;overflow:hidden}
+  .logoprev img{max-width:100%;max-height:100%;object-fit:contain;display:none}
+  .logoprev .ph{font-size:9px;color:#c0c7c4;text-align:center;line-height:1.2}
+  .drop{flex:0 0 50px;width:50px;border:1.5px dashed #c7d2ce;border-radius:7px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#9aa3ab;background:#fafdfc;text-align:center;font-size:9px;padding:3px}
+  .drop.over{border-color:var(--green);background:#f0faf6;color:var(--green)}
+  .logostatus{font-size:10.5px;margin-top:5px;font-weight:500}
+  .logostatus.ok{color:var(--green)}.logostatus.no{color:#9aa3ab}
+
+  .qrline{margin-top:auto;display:flex;gap:14px;align-items:center;padding-top:14px;border-top:1px solid #eef1f0}
+  #qr{background:#fff;padding:8px;border:1px solid #eceeef;border-radius:10px;flex:0 0 auto}
+  #qr canvas,#qr img{display:block;width:140px;height:140px}
+  .qrbtns{display:flex;flex-direction:column;gap:9px;flex:1}
+  .btn{padding:11px;border-radius:50px;font-family:inherit;font-size:12.5px;font-weight:600;cursor:pointer;border:1.5px solid var(--border);background:#fff;color:var(--teal);transition:.15s;display:flex;align-items:center;justify-content:center;gap:7px;text-decoration:none}
+  .btn:hover{border-color:var(--green);color:var(--green)}
+  .btn.primary{background:var(--green);border-color:var(--green);color:#fff}.btn.primary:hover{background:var(--green-d);color:#fff}
+
+  .pv{background:#fff;border:1px solid #e6ece9;border-radius:14px;padding:16px 18px;box-shadow:0 12px 30px -24px rgba(0,0,0,.18);display:flex;flex-direction:column;min-height:0}
+  .pvhead{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex:0 0 auto}
+  .pvhead h2{margin:0;font-size:12px;text-transform:uppercase;letter-spacing:1.2px;color:var(--green);font-weight:600}
+  .pvhead .live{font-size:10px;color:var(--muted);display:flex;align-items:center;gap:5px}
+  .pvhead .live i{width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block}
+  .devs{flex:1 1 auto;min-height:0;display:flex;gap:26px;align-items:center;justify-content:center;flex-wrap:wrap}
+  .dev{text-align:center}
+  .devlabel{font-size:10.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:9px;display:flex;align-items:center;justify-content:center;gap:6px}
+  .deskframe{width:486px;border:1px solid #dde3e1;border-radius:11px;overflow:hidden;background:#fff;box-shadow:0 16px 34px -24px rgba(0,0,0,.28)}
+  .chrome{height:26px;background:#f1f4f3;display:flex;align-items:center;gap:5px;padding:0 11px;border-bottom:1px solid #e6ece9}
+  .chrome i{width:8px;height:8px;border-radius:50%;background:#cfd6d4;display:inline-block}
+  .deskvp{height:300px;overflow:hidden}
+  .deskvp iframe{width:1280px;height:790px;border:0;transform:scale(.3797);transform-origin:top left}
+  .mobframe{border:8px solid #0d1f20;border-radius:30px;overflow:hidden;background:#0d1f20;box-shadow:0 16px 34px -24px rgba(0,0,0,.35)}
+  .mobvp{width:172px;height:336px;overflow:hidden;background:#fff;border-radius:22px}
+  .mobvp iframe{width:390px;height:762px;border:0;transform:scale(.441);transform-origin:top left}
+
+  .pvnote{flex:0 0 auto;margin-top:12px;display:flex;gap:12px;align-items:flex-start;background:linear-gradient(180deg,#f3faf7,#eef7f3);border:1px solid #d6ebe2;border-radius:11px;padding:13px 15px}
+  .pvnote .nicon{flex:0 0 auto;width:34px;height:34px;border-radius:9px;background:var(--teal);color:#fff;display:flex;align-items:center;justify-content:center}
+  .pvnote .ntxt{font-size:11.5px;color:var(--slate);line-height:1.5}
+  .pvnote .ntxt b{color:var(--ink)}
+  .pvnote .steps{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+  .pvnote .pill{font-size:10px;font-weight:600;color:var(--teal);background:#fff;border:1px solid #cfe9df;border-radius:50px;padding:3px 9px}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div class="logo"><img src="https://www.emasphere.com/hubfs/Simple%20Logo%20Positif-DEF.png" alt="" onerror="this.style.display='none'"><span>EMAsphere</span></div>
+    <h1>Insights Platform · Event QR Generator&nbsp; <b>for JC, Chris &amp; Yacine</b></h1>
+    <span class="badge">INTERNAL · SALES TOOL</span>
+  </div>
+
+  <div class="main">
+    <div class="card">
+      <h2>Event setup</h2>
+      <div class="grp"><label>Event name</label><input id="evName" value="SaaStr 2026" oninput="onGenInput()" placeholder="e.g. Web Summit 2026"></div>
+
+      <div class="grp"><label>Event logo</label>
+        <div class="logorow">
+          <div class="logoprev"><img id="logoPrev" alt=""><span class="ph" id="logoPh">logo</span></div>
+          <input id="evSite" oninput="onLogoInput()" placeholder="event website (e.g. saastr.com)" style="flex:1">
+          <div class="drop" id="drop" title="Drop a PNG, or click"><span id="dropTxt">PNG</span></div>
+          <input type="file" id="fileLogo" accept="image/*" style="display:none">
+        </div>
+        <div class="logostatus no" id="logoStatus">Paste a website or drop a PNG.</div>
+      </div>
+
+      <div class="row2">
+        <div class="grp"><label>Creation tag (SDR)</label><input id="tag" oninput="tagEdited=true;refresh()" placeholder="SAASTR-2026-JC"></div>
+        <div class="grp"><label>Default language</label><select id="lang" onchange="refresh()"><option value="en">English</option><option value="fr">Français</option></select></div>
+      </div>
+      <div class="grp"><label>Assigned rep — follow-up task</label>
+        <select id="owner" onchange="onGenInput()"><option value="32792610">Jean-Charles Hebbelinck (JC)</option><option value="559050512">Yacine El Makhokhi</option><option value="739115421">Chris Phiri</option></select>
+        <div class="hint">Task → this rep. SDR Owner stays <b>Chris Phiri</b>. Segment = <b>Insights Platform</b>.</div></div>
+
+      <div class="qrline">
+        <div id="qr"></div>
+        <div class="qrbtns">
+          <button class="btn primary" onclick="dlQR()"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 21h14"/></svg>Download QR</button>
+          <a class="btn" id="previewLink" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M9 7h8v8"/></svg>Open page</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="pv">
+      <div class="pvhead"><h2>Prospect page preview</h2><span class="live"><i></i>live</span></div>
+      <div class="devs">
+        <div class="dev">
+          <div class="devlabel"><svg class="ic" style="width:13px;height:13px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Desktop</div>
+          <div class="deskframe"><div class="chrome"><i></i><i></i><i></i></div><div class="deskvp"><iframe id="ifDesk" title="desktop preview"></iframe></div></div>
+        </div>
+        <div class="dev">
+          <div class="devlabel"><svg class="ic" style="width:13px;height:13px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>Mobile</div>
+          <div class="mobframe"><div class="mobvp"><iframe id="ifMob" title="mobile preview"></iframe></div></div>
+        </div>
+      </div>
+
+      <div class="pvnote">
+        <div class="nicon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+        <div class="ntxt">
+          On scan, the lead is captured automatically in HubSpot — assigned to <b id="pvOwner">JC</b>, SDR Owner <b>Chris Phiri</b>, segment <b>Insights Platform</b>, and added to the active list <b>“<span id="pvEvent">SaaStr 2026</span>”</b>.
+          <div class="steps"><span class="pill">Contact created</span><span class="pill">Tagged · <span id="pvTag">SAASTR-2026-JC</span></span><span class="pill">Event segment</span><span class="pill">Task J+2</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Deployed prospect page (used in the QR). Updated on deploy.
+  var DEPLOY_URL = "https://gaspardcoche.github.io/emasphere-insights-platform/";
+  var PREVIEW_URL = "index.html"; // relative → preview works locally too (no 404)
+  var tagEdited=false, droppedLogo="", pvTimer=null;
+  var OWNERS={'32792610':'JC','559050512':'Yacine','739115421':'Chris'}, INI={'32792610':'JC','559050512':'YEM','739115421':'CP'};
+  function slug(s){return s.toUpperCase().replace(/[^A-Z0-9]+/g,'-').replace(/^-|-$/g,'');}
+  function dom(u){u=(u||'').trim();if(!u)return'';u=u.replace(/^https?:\/\//i,'').replace(/^www\./i,'');return u.split('/')[0].split('?')[0];}
+
+  function onGenInput(){
+    if(!tagEdited){var ev=document.getElementById('evName').value.trim();var o=document.getElementById('owner').value;
+      document.getElementById('tag').value=ev?slug(ev)+'-'+INI[o]:'';}
+    refresh();
+  }
+  function onLogoInput(){droppedLogo="";document.getElementById('dropTxt').textContent="PNG";refreshLogo();refresh();}
+
+  function refreshLogo(){
+    var d=dom(document.getElementById('evSite').value);
+    var img=document.getElementById('logoPrev'),ph=document.getElementById('logoPh'),st=document.getElementById('logoStatus');
+    if(droppedLogo){img.src=droppedLogo;img.style.display='block';ph.style.display='none';st.textContent='✓ PNG uploaded';st.className='logostatus ok';return;}
+    if(!d){img.style.display='none';ph.style.display='block';st.textContent='Paste a website or drop a PNG.';st.className='logostatus no';return;}
+    st.textContent='Checking logo…';st.className='logostatus no';
+    img.onload=function(){img.style.display='block';ph.style.display='none';st.textContent='✓ Logo found';st.className='logostatus ok';};
+    img.onerror=function(){ if(img.src.indexOf('clearbit')>-1){img.src='https://www.google.com/s2/favicons?domain='+d+'&sz=128';}
+      else{img.style.display='none';ph.style.display='block';st.textContent='No logo found — try another URL or drop a PNG.';st.className='logostatus no';} };
+    img.src='https://logo.clearbit.com/'+d;
+  }
+
+  function params(){
+    var ev=document.getElementById('evName').value.trim();var owner=document.getElementById('owner').value;
+    var tag=document.getElementById('tag').value.trim();var site=dom(document.getElementById('evSite').value);var lang=document.getElementById('lang').value;
+    return "?event="+encodeURIComponent(ev)+"&owner="+owner+"&tag="+encodeURIComponent(tag)+(site?"&site="+encodeURIComponent(site):"")+"&lang="+lang;
+  }
+  function genQR(){
+    if(typeof QRCode==="undefined")return;
+    var url=DEPLOY_URL+params();document.getElementById('previewLink').href=url;
+    var box=document.getElementById('qr');box.innerHTML="";new QRCode(box,{text:url,width:140,height:140,colorDark:"#025659",colorLight:"#ffffff"});
+  }
+  function refresh(){
+    document.getElementById('pvEvent').textContent=document.getElementById('evName').value.trim()||'your event';
+    document.getElementById('pvOwner').textContent=OWNERS[document.getElementById('owner').value];
+    document.getElementById('pvTag').textContent=document.getElementById('tag').value.trim()||'—';
+    genQR();
+    clearTimeout(pvTimer);
+    pvTimer=setTimeout(function(){var u=PREVIEW_URL+params();document.getElementById('ifDesk').src=u;document.getElementById('ifMob').src=u;},350);
+  }
+  function dlQR(){var img=document.querySelector('#qr img')||document.querySelector('#qr canvas');if(!img)return;var src=img.src||img.toDataURL("image/png");var a=document.createElement('a');a.href=src;a.download=(slug(document.getElementById('evName').value)||'event')+"-qr.png";a.click();}
+
+  function initDrop(){
+    var drop=document.getElementById('drop'),file=document.getElementById('fileLogo');
+    drop.addEventListener('click',function(){file.click();});
+    file.addEventListener('change',function(e){if(e.target.files[0])readLogo(e.target.files[0]);});
+    ['dragover','dragenter'].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.add('over');});});
+    ['dragleave','dragend'].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.remove('over');});});
+    drop.addEventListener('drop',function(e){e.preventDefault();drop.classList.remove('over');if(e.dataTransfer.files[0])readLogo(e.dataTransfer.files[0]);});
+  }
+  function readLogo(f){var r=new FileReader();r.onload=function(){droppedLogo=r.result;document.getElementById('dropTxt').textContent='✓';refreshLogo();refresh();};r.readAsDataURL(f);}
+  window.addEventListener('DOMContentLoaded',function(){initDrop();refreshLogo();onGenInput();});
+</script>
+</body>
+</html>
